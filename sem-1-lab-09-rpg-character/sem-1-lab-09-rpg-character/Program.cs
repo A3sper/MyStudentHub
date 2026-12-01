@@ -59,7 +59,7 @@ namespace sem_1_lab_09_rpg_character
         }
         public int SpendMoney(int cost)
         {
-            if (gold - cost < 0 || cost > 0)
+            if (gold - cost < 0 || cost < 0)
             {
                 return -1;
             }
@@ -77,17 +77,7 @@ namespace sem_1_lab_09_rpg_character
         }
     }
 
-    /*
-     
-1 - Показать информацию о персонаже
-2 - Получить урон
-3 - Восстановить здоровье
-4 - Получить опыт
-5 - Получить золото
-6 - Потратить золото
-7 - Повысить уровень
-0 - Выход
-*/
+
     public class Program
     {
         public static void Main(string[] args)
@@ -95,15 +85,15 @@ namespace sem_1_lab_09_rpg_character
             string[] lines = File.ReadAllLines("character.txt");
             bool flag = true;
 
-            (string name, string type, int maxHp, int level, int exp, int hp, int gold, int armor) = GetData("Aria|Mage|100|100|1000|50|12|5");
+            (string name, string type, int maxHp, int level, int exp, int hp, int gold, int armor) = GetData(lines[0]);
 
             Player p = new Player(name, maxHp);
 
-            InitializePlayer(p, type, exp, hp, gold, armor);
+            InitializePlayer(p, type, exp, hp, gold, armor, level);
 
             ShowInfo();
             string command = Console.ReadLine();
-            Panel(p, command);
+            flag = Panel(p, command);
 
             while (flag)
             {
@@ -111,19 +101,16 @@ namespace sem_1_lab_09_rpg_character
                 flag = Panel(p, command);
             }
         }
-        //Aria|Mage|100|1|0|50|12|5
 
-        private static void InitializePlayer(Player pl, string type, int exp, int hp, int gold, int armor, string otherChar)
+        private static void InitializePlayer(Player pl, string type, int exp, int hp, int gold, int armor, int level)
         {
             pl.type = type;
             pl.exp = exp;
             pl.hp = hp;
             pl.gold = gold;
             pl.armor = armor;
-            pl.otherChar = otherChar;
+            pl.level = level;
         }
-        //        //name|class|maxHealth|level|experience|gold|strength|defense.
-
         private static (string name, string type, int maxHp, int level, int exp, int hp, int gold, int armor) GetData(string line)
         {
             string[] s = line.Split("|");
@@ -187,6 +174,15 @@ namespace sem_1_lab_09_rpg_character
                     }
                     Console.WriteLine($"Текущее количество золота {pl.gold}");
                     break;
+                case "6":
+                    Console.WriteLine("Введите количество золота");
+                    if (pl.SpendMoney(int.Parse(Console.ReadLine())) == -1)
+                    {
+                        Console.WriteLine("Введено неверное значение");
+                        break;
+                    }
+                    Console.WriteLine($"Текущее количество золота {pl.gold}");
+                    break;
                 case "7":
                     Console.WriteLine("Введите количество нового уровня");
                     if (pl.UpLevel(int.Parse(Console.ReadLine())) == -1)
@@ -218,7 +214,8 @@ namespace sem_1_lab_09_rpg_character
             Console.WriteLine($"| Максимальное здоровье персонажа {pl.maxHp}");
             Console.WriteLine($"| Количество золота {pl.gold}");
             Console.WriteLine($"| Защита {pl.armor}");
-            Console.WriteLine($"| Характеристика {pl.otherChar}");
+            Console.WriteLine($"| Текущий уровень {pl.level}");
+
 
         }
     }
